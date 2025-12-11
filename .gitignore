@@ -1,0 +1,5 @@
+.env
+.DS_Store
+Thumbs.db
+prometheus_data/
+grafana_data/

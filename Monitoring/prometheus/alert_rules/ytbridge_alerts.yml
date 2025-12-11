@@ -1,0 +1,42 @@
+groups:
+  - name: ytbridge_alerts
+    rules:
+      # Stream container is down (using absent because if the container dies, the metric disappears)
+      - alert: YTBridgeContainerDown
+        expr: absent(container_last_seen{name="yt-bridge"})
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Stream offline (yt-bridge)"
+          description: "The yt-bridge container has not been detected by cAdvisor for more than 2 minutes."
+
+      # High and continuous CPU usage on the encoder
+      - alert: YTBridgeHighCPU
+        expr: rate(container_cpu_usage_seconds_total{name="yt-bridge"}[2m]) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU on yt-bridge"
+          description: "CPU Usage > 90% (avg 5m). Check presets/bitrate."
+
+      # High Memory Usage (adjust for your Pi)
+      - alert: YTBridgeHighMemory
+        expr: container_memory_usage_bytes{name="yt-bridge"} > 2 * 1024 * 1024 * 1024
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Memory on yt-bridge"
+          description: "RAM consumption > 2 GB for 5 minutes."
+
+      # Restart detected (change in start time)
+      - alert: YTBridgeRestarted
+        expr: changes(container_start_time_seconds{name="yt-bridge"}[10m]) > 0
+        for: 0m
+        labels:
+          severity: info
+        annotations:
+          summary: "yt-bridge was restarted"
+          description: "The yt-bridge container restarted in the last 10 minutes."
